@@ -1,12 +1,8 @@
 {
   "name": "gluse-gpt-render",
-  "version": "3.5.0",
+  "version": "3.7.0",
   "private": true,
-  "description": "GLUSE GPT V3.5 - Gemini-native streaming and mobile performance",
-  "engines": {
-    "node": ">=18"
-  },
-  "scripts": {
-    "start": "node server.js"
-  }
+  "description": "GLUSE GPT V3.7 - Gemini streaming with expanded request limits",
+  "engines": {"node": ">=18"},
+  "scripts": {"start": "node server.js"}
 }

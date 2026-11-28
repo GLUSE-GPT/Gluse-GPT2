@@ -1,0 +1,35 @@
+GLUSE GPT V3.7 — PATCH FRONTEND (index.html)
+
+1) TĂNG KHUNG NHẬP VĂN BẢN
+Tìm CSS .composer textarea và đổi max-height:180px thành max-height:240px.
+Trong resizeInput(), đổi:
+ t.style.height=Math.min(t.scrollHeight,180)+'px';
+thành:
+ t.style.height=Math.min(t.scrollHeight,240)+'px';
+
+Lưu ý: đây chỉ là chiều cao khung nhập, không phải giới hạn ký tự. Không thêm maxlength vào textarea nếu muốn nhập dài.
+
+2) GIẢM GIẬT KHI STREAM CÂU TRẢ LỜI DÀI
+Trong send(), thay paintLive() và queueLivePaint() bằng:
+ let lastPaint=0;
+ function paintLive(){
+   paintQueued=false;
+   if(!liveBubble)return;
+   liveBubble.textContent=answer;
+   if(wasNearBottom)$('content').scrollTop=$('content').scrollHeight;
+   lastPaint=Date.now();
+ }
+ function queueLivePaint(){
+   if(paintQueued)return;
+   const wait=Math.max(0,70-(Date.now()-lastPaint));
+   paintQueued=true;
+   setTimeout(()=>{
+     if(window.requestAnimationFrame)requestAnimationFrame(paintLive);
+     else paintLive();
+   },wait);
+ }
+
+3) GIỮ NGUYÊN RENDER CUỐI
+Cuối send() vẫn gọi save(); render(); resizeInput(); để định dạng Markdown/code block sau khi stream kết thúc.
+
+Backend V3.7 nhận tối đa 500.000 ký tự/tin, 1.500.000 ký tự tổng và request JSON 10 MB. Frontend hiện tại không nên tự cắt nội dung hoặc đặt maxlength thấp hơn các mức này.
