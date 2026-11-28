@@ -1,13 +1,13 @@
-# GLUSE GPT V3 — Full Source for Render
+# GLUSE GPT V3.4 EXTREME — Full Source for Render
 
 ## Deploy (3 steps)
 1. Upload all files in this folder to the root of a GitHub repository.
 2. Render → New → Web Service → connect that repository.
 3. Set Runtime `Node`, Build Command `npm install`, Start Command `npm start`.
-4. Render → Environment: add `OPENROUTER_API_KEY` as the key and your private OpenRouter key as the value. Optional: `OPENROUTER_MODEL` = `openai/gpt-4o-mini`.
+4. Render → Environment: add `OPENROUTER_API_KEY` as the key and your private OpenRouter key as the value. No model variable is required.
 5. Deploy. Check `https://YOUR-SERVICE.onrender.com/health`.
 
-## What's upgraded
+## What's included
 - Token-by-token AI streaming; stop generation button.
 - Search chat history and export the current conversation to Markdown.
 - Dark premium responsive interface.
@@ -34,3 +34,25 @@ Never commit `.env`, paste the API key into `index.html`, or expose it in client
 - Redesigned black code panels with compact language badges, clean action buttons, and mobile-friendly layout.
 - Copy and download work for all fenced code blocks; HTML blocks also include a sandboxed preview.
 - Code is copied/downloaded as its original text, preserving symbols such as `<`, `>`, quotes, and `&`.
+
+
+## V3.3 free multi-model AI (legacy)
+- Fast mode prefers Google Gemma 4 26B A4B Free, then Gemma 4 31B Free.
+- Smart and Deep prefer Google Gemma 4 31B Free, then Gemma 4 26B A4B Free.
+- All modes use `openrouter/free` as the final fallback.
+- The OpenRouter `models` routing list contains free variants only, so automatic fallback does not switch to a paid model.
+- Legacy `OPENROUTER_MODEL` and `OPENROUTER_MODEL_*` values are ignored to prevent an old paid-model setting from silently overriding the free configuration.
+- Optional overrides: `GLUSE_MODEL_FAST`, `GLUSE_MODEL_SMART`, `GLUSE_MODEL_DEEP`; only values ending in `:free` or exactly `openrouter/free` are accepted.
+- Free model availability and limits are controlled by OpenRouter and may change. A fallback improves availability but cannot guarantee uninterrupted service or identical quality.
+
+
+## V3.4 EXTREME upgrades
+- Fast prefers Baidu ERNIE 5.5 Flash Preview Free; Smart/Deep prefer NVIDIA Nemotron 3 Ultra Free.
+- Free-only fallback chain: alternate free models, then OpenRouter's free router. No paid model IDs are included in the default chain.
+- Streaming UI no longer rebuilds the entire chat after every token. It updates only the active response and performs one full render at completion, reducing CPU work and mobile stutter.
+- Removed smooth-scroll work during streaming, reduced mobile blur/shadows, and respects reduced-motion settings.
+- Static assets use short browser caching; HTML remains revalidated.
+- Server reports version 3.4 at `/health`, applies a 90-second upstream timeout, and sends additional browser security headers.
+
+### Model notes
+Free model availability, provider capacity, and rate limits are controlled by OpenRouter and may change. A free fallback can improve resilience but cannot guarantee uptime or identical output quality. If a model is temporarily unavailable, retry later or choose another `:free` model in Render Environment.

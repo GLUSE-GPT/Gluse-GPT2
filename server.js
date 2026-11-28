@@ -7,7 +7,8 @@ const path = require('node:path');
 const PORT = Number(process.env.PORT || 10000);
 const HOST = '0.0.0.0';
 const ROOT = __dirname;
-const MAX_BODY = 1024 * 1024;
+const MAX_BODY = 768 * 1024;
+const UPSTREAM_TIMEOUT_MS = 90000;
 const MIME = {'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.ico':'image/x-icon'};
 
 function send(res,status,data,type='application/json; charset=utf-8'){
@@ -30,18 +31,23 @@ async function chat(req,res){
   try{body=await readJson(req);}catch(err){return send(res,400,{error:err.message||'Request không hợp lệ.'});}
   if(!Array.isArray(body.messages)||!body.messages.length||body.messages.length>60)return send(res,400,{error:'Danh sách tin nhắn không hợp lệ.'});
   const mode=['fast','smart','deep'].includes(body.mode)?body.mode:'smart';
-  const modeConfig={fast:{model:process.env.OPENROUTER_MODEL_FAST||process.env.OPENROUTER_MODEL||'openai/gpt-4o-mini',temperature:0.4,max_tokens:1200},smart:{model:process.env.OPENROUTER_MODEL_SMART||process.env.OPENROUTER_MODEL||'openai/gpt-4o-mini',temperature:0.65,max_tokens:3000},deep:{model:process.env.OPENROUTER_MODEL_DEEP||process.env.OPENROUTER_MODEL||'openai/gpt-4o-mini',temperature:0.7,max_tokens:5000}}[mode];
+  const FREE_MODELS={fast:['baidu/ernie-5.5-flash-preview:free','nvidia/nemotron-3-ultra-550b-a55b:free','google/gemma-4-26b-a4b-it:free','openrouter/free'],smart:['nvidia/nemotron-3-ultra-550b-a55b:free','baidu/ernie-5.5-flash-preview:free','google/gemma-4-31b-it:free','openrouter/free'],deep:['nvidia/nemotron-3-ultra-550b-a55b:free','baidu/ernie-5.5-flash-preview:free','google/gemma-4-31b-it:free','openrouter/free']};
+  // Only accept explicitly free model overrides; ignore legacy paid-model settings.
+  const override=process.env['GLUSE_MODEL_'+mode.toUpperCase()];
+  const models=override&&(override==='openrouter/free'||override.endsWith(':free'))?[override,...FREE_MODELS[mode].filter(x=>x!==override)]:FREE_MODELS[mode];
+  const modeConfig={fast:{temperature:0.35,max_tokens:1600},smart:{temperature:0.55,max_tokens:3600},deep:{temperature:0.65,max_tokens:6000}}[mode];
   const messages=body.messages.map(m=>({role:m&&['user','assistant','system'].includes(m.role)?m.role:'user',content:String(m&&m.content!=null?m.content:'').slice(0,30000)}));
   if(mode==='deep')messages.unshift({role:'system',content:'Bạn đang ở chế độ Chuyên sâu. Hãy phân tích kỹ, chia bước rõ ràng, kiểm tra giả định và đưa ra câu trả lời chính xác, có cấu trúc. Không bịa thông tin.'});
   if(mode==='fast')messages.unshift({role:'system',content:'Bạn đang ở chế độ Nhanh. Trả lời trực tiếp, súc tích, ưu tiên kết quả và các bước thiết thực.'});
   if(mode==='smart')messages.unshift({role:'system',content:'Bạn đang ở chế độ Thông minh. Cân bằng độ chính xác, chiều sâu và sự súc tích; hỏi lại chỉ khi thật sự thiếu dữ kiện.'});
   const aborter=new AbortController();
+  const timeout=setTimeout(()=>aborter.abort(new Error('Upstream timeout')),UPSTREAM_TIMEOUT_MS);
   res.on('close',()=>{if(!res.writableEnded)aborter.abort();});
   try{
     const upstream=await fetch('https://openrouter.ai/api/v1/chat/completions',{
       method:'POST',
       headers:{'Authorization':'Bearer '+apiKey,'Content-Type':'application/json','HTTP-Referer':process.env.SITE_URL||`https://${req.headers.host||'localhost'}`,'X-Title':'GLUSE GPT'},
-      body:JSON.stringify({model:modeConfig.model,messages,temperature:modeConfig.temperature,max_tokens:modeConfig.max_tokens,stream:true}),
+      body:JSON.stringify({models,messages,temperature:modeConfig.temperature,max_tokens:modeConfig.max_tokens,stream:true}),
       signal:aborter.signal
     });
     if(!upstream.ok){
@@ -61,15 +67,16 @@ async function chat(req,res){
       if(!res.writableEnded)res.end();
     }finally{reader.releaseLock();}
   }catch(err){
+    if(aborter.signal.aborted&&!res.headersSent){return send(res,504,{error:'AI phản hồi quá lâu hoặc kết nối bị ngắt. Bạn thử lại nhé.'});}
     if(aborter.signal.aborted)return;
     if(!res.headersSent)return send(res,502,{error:err&&err.name==='TimeoutError'?'AI phản hồi quá lâu. Thử lại.':'Không kết nối được OpenRouter. Kiểm tra mạng hoặc API key.'});
     if(!res.writableEnded)res.end();
-  }
+  }finally{clearTimeout(timeout);}
 }
 const server=http.createServer(async(req,res)=>{
   let url;
   try{url=new URL(req.url,`http://${req.headers.host||'localhost'}`);}catch(_){return send(res,400,{error:'URL không hợp lệ.'});}
-  if(req.method==='GET'&&url.pathname==='/health')return send(res,200,{ok:true,app:'GLUSE GPT',version:3});
+  if(req.method==='GET'&&url.pathname==='/health')return send(res,200,{ok:true,app:'GLUSE GPT',version:'3.4',ai:'Nemotron + ERNIE + free-only fallback'});
   if(req.method==='POST'&&url.pathname==='/api/chat')return chat(req,res);
   if(url.pathname.startsWith('/api/'))return send(res,404,{error:'API route không tồn tại.'});
   if(req.method!=='GET'&&req.method!=='HEAD')return send(res,405,{error:'Method not allowed.'});
@@ -79,9 +86,9 @@ const server=http.createServer(async(req,res)=>{
   if(!file.startsWith(ROOT+path.sep)&&file!==path.join(ROOT,'index.html'))return send(res,403,'Forbidden','text/plain; charset=utf-8');
   fs.stat(file,(err,stat)=>{
     if(err||!stat.isFile())return send(res,404,'Not found','text/plain; charset=utf-8');
-    res.writeHead(200,{'Content-Type':MIME[path.extname(file).toLowerCase()]||'application/octet-stream','X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin'});
+    res.writeHead(200,{'Content-Type':MIME[path.extname(file).toLowerCase()]||'application/octet-stream','X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin','X-Frame-Options':'DENY','Permissions-Policy':'camera=(), microphone=(), geolocation=()','Cache-Control':path.extname(file)==='.html'?'no-cache':'public, max-age=300'});
     if(req.method==='HEAD')return res.end();
     fs.createReadStream(file).pipe(res);
   });
 });
-server.listen(PORT,HOST,()=>console.log(`GLUSE GPT V2 listening on ${HOST}:${PORT}`));
+server.listen(PORT,HOST,()=>console.log(`GLUSE GPT V3.4 listening on ${HOST}:${PORT}`));

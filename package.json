@@ -1,8 +1,8 @@
 {
   "name": "gluse-gpt-render",
-  "version": "3.2.0",
+  "version": "3.4.0",
   "private": true,
-  "description": "GLUSE GPT V3.2 - premium AI chat with polished code viewer",
+  "description": "GLUSE GPT V3.4 - optimized streaming and free multi-model routing",
   "engines": {
     "node": ">=18"
   },
