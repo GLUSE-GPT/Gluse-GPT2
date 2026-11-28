@@ -29,14 +29,19 @@ async function chat(req,res){
   let body;
   try{body=await readJson(req);}catch(err){return send(res,400,{error:err.message||'Request không hợp lệ.'});}
   if(!Array.isArray(body.messages)||!body.messages.length||body.messages.length>60)return send(res,400,{error:'Danh sách tin nhắn không hợp lệ.'});
+  const mode=['fast','smart','deep'].includes(body.mode)?body.mode:'smart';
+  const modeConfig={fast:{model:process.env.OPENROUTER_MODEL_FAST||process.env.OPENROUTER_MODEL||'openai/gpt-4o-mini',temperature:0.4,max_tokens:1200},smart:{model:process.env.OPENROUTER_MODEL_SMART||process.env.OPENROUTER_MODEL||'openai/gpt-4o-mini',temperature:0.65,max_tokens:3000},deep:{model:process.env.OPENROUTER_MODEL_DEEP||process.env.OPENROUTER_MODEL||'openai/gpt-4o-mini',temperature:0.7,max_tokens:5000}}[mode];
   const messages=body.messages.map(m=>({role:m&&['user','assistant','system'].includes(m.role)?m.role:'user',content:String(m&&m.content!=null?m.content:'').slice(0,30000)}));
+  if(mode==='deep')messages.unshift({role:'system',content:'Bạn đang ở chế độ Chuyên sâu. Hãy phân tích kỹ, chia bước rõ ràng, kiểm tra giả định và đưa ra câu trả lời chính xác, có cấu trúc. Không bịa thông tin.'});
+  if(mode==='fast')messages.unshift({role:'system',content:'Bạn đang ở chế độ Nhanh. Trả lời trực tiếp, súc tích, ưu tiên kết quả và các bước thiết thực.'});
+  if(mode==='smart')messages.unshift({role:'system',content:'Bạn đang ở chế độ Thông minh. Cân bằng độ chính xác, chiều sâu và sự súc tích; hỏi lại chỉ khi thật sự thiếu dữ kiện.'});
   const aborter=new AbortController();
   res.on('close',()=>{if(!res.writableEnded)aborter.abort();});
   try{
     const upstream=await fetch('https://openrouter.ai/api/v1/chat/completions',{
       method:'POST',
       headers:{'Authorization':'Bearer '+apiKey,'Content-Type':'application/json','HTTP-Referer':process.env.SITE_URL||`https://${req.headers.host||'localhost'}`,'X-Title':'GLUSE GPT'},
-      body:JSON.stringify({model:process.env.OPENROUTER_MODEL||'openai/gpt-4o-mini',messages,temperature:0.7,stream:true}),
+      body:JSON.stringify({model:modeConfig.model,messages,temperature:modeConfig.temperature,max_tokens:modeConfig.max_tokens,stream:true}),
       signal:aborter.signal
     });
     if(!upstream.ok){
@@ -64,7 +69,7 @@ async function chat(req,res){
 const server=http.createServer(async(req,res)=>{
   let url;
   try{url=new URL(req.url,`http://${req.headers.host||'localhost'}`);}catch(_){return send(res,400,{error:'URL không hợp lệ.'});}
-  if(req.method==='GET'&&url.pathname==='/health')return send(res,200,{ok:true,app:'GLUSE GPT',version:2});
+  if(req.method==='GET'&&url.pathname==='/health')return send(res,200,{ok:true,app:'GLUSE GPT',version:3});
   if(req.method==='POST'&&url.pathname==='/api/chat')return chat(req,res);
   if(url.pathname.startsWith('/api/'))return send(res,404,{error:'API route không tồn tại.'});
   if(req.method!=='GET'&&req.method!=='HEAD')return send(res,405,{error:'Method not allowed.'});

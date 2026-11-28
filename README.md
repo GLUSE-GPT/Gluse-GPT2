@@ -1,4 +1,4 @@
-# GLUSE GPT V2 — Full Source for Render
+# GLUSE GPT V3 — Full Source for Render
 
 ## Deploy (3 steps)
 1. Upload all files in this folder to the root of a GitHub repository.
@@ -21,3 +21,9 @@ Node.js 18+ (Render Node runtime). This project uses only Node built-ins and bro
 
 ## Security
 Never commit `.env`, paste the API key into `index.html`, or expose it in client-side JavaScript. Use Render Environment Variables. The included local history is not cloud sync or account authentication.
+
+
+## V3 upgrades
+- Sidebar can be opened/closed with the menu button; mobile supports edge-swipe to open and swipe-left to close.
+- Three AI modes: Fast, Smart, Deep. Optional separate OpenRouter models: `OPENROUTER_MODEL_FAST`, `OPENROUTER_MODEL_SMART`, `OPENROUTER_MODEL_DEEP`. If omitted, all modes use `OPENROUTER_MODEL`.
+- Strict black-and-white visual theme and smoother transitions.
