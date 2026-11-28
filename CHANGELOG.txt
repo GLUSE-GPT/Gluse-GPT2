@@ -1,0 +1,9 @@
+GLUSE GPT V3.9 — 2026-11-28
+- Nâng cấp giao diện mobile/desktop, trạng thái kết nối, composer và trải nghiệm hội thoại.
+- Thêm Markdown an toàn, code block toolbar: copy, tải file, HTML preview tĩnh (script bị khóa).
+- Thêm nút dừng stream và giảm cập nhật DOM liên tục để hạn chế giật khi câu trả lời dài.
+- Giới hạn lịch sử localStorage để giảm nguy cơ đầy bộ nhớ trình duyệt.
+- Đưa kiểm tra Origin lên trước route chat, tránh bỏ sót API chat.
+- Thêm giới hạn 30 yêu cầu chat/phút theo IP.
+- Cập nhật /health và package version thành 3.9.
+- Giữ nguyên Gemini API key, hệ thống tài khoản, credit, upload ảnh và webhook reward V3.8.

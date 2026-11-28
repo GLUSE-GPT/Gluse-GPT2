@@ -9,3 +9,17 @@ services:
     envVars:
       - key: GEMINI_API_KEY
         sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: APP_PUBLIC_URL
+        sync: false
+      - key: REWARD_LINK_URL
+        sync: false
+      - key: REWARD_WEBHOOK_SECRET
+        sync: false
+      - key: REWARD_STATE_PARAM
+        value: subid
+      - key: REWARD_RETURN_PARAM
+        value: return_url
+      - key: COOKIE_SECURE
+        value: "1"

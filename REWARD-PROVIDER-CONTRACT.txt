@@ -1,0 +1,28 @@
+GLUSE GPT V3.9 — REWARD PROVIDER CONTRACT
+
+Reward issuing is intentionally disabled until a trusted task-link provider is configured.
+A browser redirect by itself is NOT proof that a task was completed.
+
+Render environment variables:
+- REWARD_LINK_URL: the provider's HTTPS task URL.
+- REWARD_WEBHOOK_SECRET: a long random secret shared only with the provider callback.
+- REWARD_STATE_PARAM: query parameter used to carry the unique state (default: subid).
+- REWARD_RETURN_PARAM: parameter used to carry the return URL (default: return_url).
+- APP_PUBLIC_URL: the exact public HTTPS URL of this GLUSE app.
+
+Start flow:
+1. Logged-in browser POSTs /api/rewards/start with its local device ID.
+2. Server creates a random one-hour task state and returns the provider URL.
+3. Server enforces no more than 5 reward task starts per account per Vietnam calendar day.
+4. The provider must return the same state to GLUSE and call POST /api/rewards/provider-callback after it independently verifies completion.
+5. Callback JSON must be: {"state":"<state>","status":"completed"}
+6. Callback header must be: x-gluse-signature: sha256=<lowercase hex HMAC-SHA256 of the exact raw JSON request body using REWARD_WEBHOOK_SECRET>
+7. After valid callback, GLUSE creates a random single-use key worth 5 credits, bound to the account and device ID that started the task. The key expires after 30 minutes.
+8. Browser returns to APP_PUBLIC_URL/?gluse_reward=<state>, copies the key, returns to the chat lobby, and submits it to /api/keys/redeem.
+9. The server checks account, device ID, expiry, signature-created record and unused state before adding 5 credits.
+
+Important:
+- Do not expose REWARD_WEBHOOK_SECRET in index.html or any browser code.
+- Do not simulate success by calling the callback from the frontend.
+- A provider that cannot send a signed server-to-server callback cannot be used with this secure reward flow. In that case, keep reward issuing disabled rather than granting credits from an untrusted redirect.
+- Device binding is a browser-profile token stored in localStorage, not hardware attestation. Clearing browser data can change it; it should not be advertised as impossible to spoof.

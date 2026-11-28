@@ -1,8 +1,9 @@
 {
   "name": "gluse-gpt-render",
-  "version": "3.7.0",
+  "version": "3.9.0",
   "private": true,
-  "description": "GLUSE GPT V3.7 - Gemini streaming with expanded request limits",
-  "engines": {"node": ">=18"},
-  "scripts": {"start": "node server.js"}
+  "description": "GLUSE GPT V3.9 Vision with server-side accounts, credits and reward keys",
+  "engines": { "node": ">=18" },
+  "scripts": { "start": "node server.js" },
+  "dependencies": { "pg": "^8.13.1" }
 }
