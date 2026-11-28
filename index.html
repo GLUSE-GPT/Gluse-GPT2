@@ -85,9 +85,9 @@
 <div class="modal-backdrop" id="settingsModal">
  <div class="modal">
   <h2>Cài đặt kết nối AI</h2>
-  <p>Website đã có backend tích hợp. Endpoint mặc định là /api/chat. Chỉ cần thêm OPENROUTER_API_KEY trong Render Environment; không dán secret vào đây.</p>
+  <p>Website đã có backend tích hợp. Endpoint mặc định là /api/chat. Chỉ cần thêm GEMINI_API_KEY trong Render → Environment; không dán secret vào đây.</p>
   <div class="field"><label for="endpoint">API endpoint (proxy của bạn)</label><input id="endpoint" placeholder="/api/chat"></div>
-  <div class="field"><label for="token">Mã truy cập tùy chọn (nếu proxy yêu cầu)</label><input id="token" type="password" placeholder="Không phải OpenRouter secret key"></div>
+  <div class="field"><label for="token">Mã truy cập tùy chọn (nếu proxy yêu cầu)</label><input id="token" type="password" placeholder="Không cần nếu dùng backend Render"></div>
   <div class="field"><label for="format">Định dạng phản hồi</label><input id="format" value="OpenAI-compatible JSON (choices[0].message.content)" disabled></div>
   <div class="modal-actions"><button class="ghost" id="closeSettings">Đóng</button><button class="primary" id="saveSettings">Lưu cấu hình</button></div>
  </div>
@@ -175,7 +175,7 @@ async function send(){
   addAssistantMessage(c,answer);
  }catch(e){
   if(e.name==='AbortError'){if(answer)addAssistantMessage(c,answer+'\n\n*Đã dừng theo yêu cầu.*');else addAssistantMessage(c,'Đã dừng phản hồi.');}
-  else addAssistantMessage(c,'**Không thể kết nối AI.**\n\n'+e.message+'\n\nKiểm tra `OPENROUTER_API_KEY` trong Render → Environment.');
+  else addAssistantMessage(c,'**Không thể kết nối AI.**\n\n'+e.message+'\n\nKiểm tra `GEMINI_API_KEY` trong Render → Environment.');
  }finally{busy=false;controller=null;save();render();resizeInput()}
 }
 $('sendBtn').onclick=send;$('prompt').addEventListener('input',resizeInput);$('prompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();if(!busy&&$('prompt').value.trim())send()}});

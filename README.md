@@ -1,58 +1,34 @@
-# GLUSE GPT V3.4 EXTREME — Full Source for Render
+# GLUSE GPT V3.5 EXTREME — Gemini Edition
 
-## Deploy (3 steps)
-1. Upload all files in this folder to the root of a GitHub repository.
-2. Render → New → Web Service → connect that repository.
-3. Set Runtime `Node`, Build Command `npm install`, Start Command `npm start`.
-4. Render → Environment: add `OPENROUTER_API_KEY` as the key and your private OpenRouter key as the value. No model variable is required.
-5. Deploy. Check `https://YOUR-SERVICE.onrender.com/health`.
+## Deploy trên Render
+1. Upload toàn bộ file trong thư mục này lên thư mục gốc của GitHub repository.
+2. Render → New → Web Service → kết nối repository.
+3. Runtime: `Node`; Build Command: `npm install`; Start Command: `npm start`.
+4. Render → Environment → Add Environment Variable:
+   - Key: `GEMINI_API_KEY`
+   - Value: API key lấy từ Google AI Studio (chỉ dán vào Render, không gửi trong chat và không đưa vào HTML/GitHub).
+5. Save, sau đó Deploy lại. Mở `/health` để kiểm tra server.
 
-## What's included
-- Token-by-token AI streaming; stop generation button.
-- Search chat history and export the current conversation to Markdown.
-- Dark premium responsive interface.
-- Redesigned premium code frames with language labels, line counts, one-tap copy, and source download for common code languages.
-- Isolated HTML preview (`iframe sandbox`) and HTML file download.
-- Chat history stored in the current browser only.
-- Same-origin `/api/chat`; API key stays on the server.
-- No Supabase, Express, database, framework, or manual dependency installation.
+Google AI Studio: https://aistudio.google.com/app/apikey
 
-## Requirements
-Node.js 18+ (Render Node runtime). This project uses only Node built-ins and browser APIs.
+## AI modes
+- Fast: Gemini 3.5 Flash-Lite, ưu tiên tốc độ.
+- Smart: Gemini 3.8 Flash.
+- Deep: Gemini 3.8 Flash, giới hạn đầu ra cao hơn.
+- Nếu model gặp lỗi tạm thời/không khả dụng, server thử model Flash dự phòng. Lỗi API key hoặc quyền truy cập sẽ báo rõ, không lặp fallback vô ích.
+- Có thể đổi model bằng `GEMINI_MODEL_FAST`, `GEMINI_MODEL_SMART`, `GEMINI_MODEL_DEEP` trong Render Environment.
 
-## Security
-Never commit `.env`, paste the API key into `index.html`, or expose it in client-side JavaScript. Use Render Environment Variables. The included local history is not cloud sync or account authentication.
+## Tính năng
+- Gemini native API, xác thực đúng bằng header `x-goog-api-key`.
+- Streaming từng đoạn; backend chuyển dữ liệu sang định dạng tương thích với giao diện chat hiện tại.
+- Giữ giao diện GLUSE GPT, 3 chế độ AI, lịch sử cục bộ, tìm kiếm hội thoại, xuất Markdown, khung code và xem trước HTML.
+- Không dùng Supabase, Express hoặc database; lịch sử lưu trong trình duyệt hiện tại.
+- API key chỉ nằm ở server Render, không nằm trong JavaScript phía trình duyệt.
 
+## Fix lỗi API key
+Bản này dùng `GEMINI_API_KEY`, không dùng `OPENROUTER_API_KEY`. Nếu trước đó đã thêm biến OpenRouter, hãy thêm biến Gemini đúng tên, kiểm tra không có dấu ngoặc kép/khoảng trắng thừa, rồi Deploy lại. Không gửi key cho người khác.
 
-## V3 upgrades
-- Sidebar can be opened/closed with the menu button; mobile supports edge-swipe to open and swipe-left to close.
-- Three AI modes: Fast, Smart, Deep. Optional separate OpenRouter models: `OPENROUTER_MODEL_FAST`, `OPENROUTER_MODEL_SMART`, `OPENROUTER_MODEL_DEEP`. If omitted, all modes use `OPENROUTER_MODEL`.
-- Strict black-and-white visual theme and smoother transitions.
+## Lưu ý
+Model miễn phí vẫn có giới hạn theo tài khoản, khu vực và thời điểm; fallback không đảm bảo hoạt động liên tục. Nếu gặp 401, kiểm tra key trong AI Studio và biến môi trường. Nếu gặp 403, kiểm tra quyền Gemini API của project. Nếu gặp 429, chờ quota hồi lại rồi thử sau.
 
-
-## V3.2 code viewer upgrade
-- Redesigned black code panels with compact language badges, clean action buttons, and mobile-friendly layout.
-- Copy and download work for all fenced code blocks; HTML blocks also include a sandboxed preview.
-- Code is copied/downloaded as its original text, preserving symbols such as `<`, `>`, quotes, and `&`.
-
-
-## V3.3 free multi-model AI (legacy)
-- Fast mode prefers Google Gemma 4 26B A4B Free, then Gemma 4 31B Free.
-- Smart and Deep prefer Google Gemma 4 31B Free, then Gemma 4 26B A4B Free.
-- All modes use `openrouter/free` as the final fallback.
-- The OpenRouter `models` routing list contains free variants only, so automatic fallback does not switch to a paid model.
-- Legacy `OPENROUTER_MODEL` and `OPENROUTER_MODEL_*` values are ignored to prevent an old paid-model setting from silently overriding the free configuration.
-- Optional overrides: `GLUSE_MODEL_FAST`, `GLUSE_MODEL_SMART`, `GLUSE_MODEL_DEEP`; only values ending in `:free` or exactly `openrouter/free` are accepted.
-- Free model availability and limits are controlled by OpenRouter and may change. A fallback improves availability but cannot guarantee uninterrupted service or identical quality.
-
-
-## V3.4 EXTREME upgrades
-- Fast prefers Baidu ERNIE 5.5 Flash Preview Free; Smart/Deep prefer NVIDIA Nemotron 3 Ultra Free.
-- Free-only fallback chain: alternate free models, then OpenRouter's free router. No paid model IDs are included in the default chain.
-- Streaming UI no longer rebuilds the entire chat after every token. It updates only the active response and performs one full render at completion, reducing CPU work and mobile stutter.
-- Removed smooth-scroll work during streaming, reduced mobile blur/shadows, and respects reduced-motion settings.
-- Static assets use short browser caching; HTML remains revalidated.
-- Server reports version 3.4 at `/health`, applies a 90-second upstream timeout, and sends additional browser security headers.
-
-### Model notes
-Free model availability, provider capacity, and rate limits are controlled by OpenRouter and may change. A free fallback can improve resilience but cannot guarantee uptime or identical output quality. If a model is temporarily unavailable, retry later or choose another `:free` model in Render Environment.
+Yêu cầu Node.js 18 trở lên.

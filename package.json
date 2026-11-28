@@ -1,8 +1,8 @@
 {
   "name": "gluse-gpt-render",
-  "version": "3.4.0",
+  "version": "3.5.0",
   "private": true,
-  "description": "GLUSE GPT V3.4 - optimized streaming and free multi-model routing",
+  "description": "GLUSE GPT V3.5 - Gemini-native streaming and mobile performance",
   "engines": {
     "node": ">=18"
   },
