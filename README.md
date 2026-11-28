@@ -11,7 +11,8 @@
 - Token-by-token AI streaming; stop generation button.
 - Search chat history and export the current conversation to Markdown.
 - Dark premium responsive interface.
-- Code copy, isolated HTML preview (`iframe sandbox`), HTML download.
+- Redesigned premium code frames with language labels, line counts, one-tap copy, and source download for common code languages.
+- Isolated HTML preview (`iframe sandbox`) and HTML file download.
 - Chat history stored in the current browser only.
 - Same-origin `/api/chat`; API key stays on the server.
 - No Supabase, Express, database, framework, or manual dependency installation.
@@ -27,3 +28,9 @@ Never commit `.env`, paste the API key into `index.html`, or expose it in client
 - Sidebar can be opened/closed with the menu button; mobile supports edge-swipe to open and swipe-left to close.
 - Three AI modes: Fast, Smart, Deep. Optional separate OpenRouter models: `OPENROUTER_MODEL_FAST`, `OPENROUTER_MODEL_SMART`, `OPENROUTER_MODEL_DEEP`. If omitted, all modes use `OPENROUTER_MODEL`.
 - Strict black-and-white visual theme and smoother transitions.
+
+
+## V3.2 code viewer upgrade
+- Redesigned black code panels with compact language badges, clean action buttons, and mobile-friendly layout.
+- Copy and download work for all fenced code blocks; HTML blocks also include a sandboxed preview.
+- Code is copied/downloaded as its original text, preserving symbols such as `<`, `>`, quotes, and `&`.
